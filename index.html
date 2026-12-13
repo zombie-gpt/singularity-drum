@@ -1,0 +1,1712 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SINGULARITY DRUM // ZERO-ALLOCATION ALIEN IDM &amp; SUB-HARMONIC COLLIDER</title>
+  <style>
+    /* SURGICAL ULTRAVIOLET & ACID-CHARTREUSE ON DEEP VOID (#040307)
+       Built from scratch for SINGULARITY DRUM: zero-allocation audio pooling,
+       6-track sub-harmonic/glitch engine, deterministic Euclidean + Markov step mutator,
+       Hawking/Kraftwerk 8-bit formant TTS, and post-limiter 16-bit/44.1kHz WAV export. */
+    :root {
+      --bg: #040307;
+      --panel: #0B0912;
+      --panel-2: #120E1D;
+      --fg: #F4F2FA;
+      --dim: #8D86A6;
+      --line: #32294A;
+      --acid: #B8FF2C;
+      --uv: #9D5CFF;
+      --flare: #FF3B6B;
+      --off: #07050C;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      text-transform: uppercase;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--fg);
+      font-family: "Courier New", Consolas, monospace;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 1rem 0.75rem 2.5rem;
+      user-select: none;
+      background-image:
+        radial-gradient(circle at 14% 8%, rgba(157, 92, 255, 0.14), transparent 44%),
+        radial-gradient(circle at 86% 14%, rgba(184, 255, 44, 0.08), transparent 38%),
+        linear-gradient(to right, rgba(244, 242, 250, 0.025) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(244, 242, 250, 0.025) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 24px 24px, 24px 24px;
+    }
+
+    .rig {
+      width: 100%;
+      max-width: 1060px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      box-shadow: 0 0 0 1px #000, inset 0 1px 0 rgba(184, 255, 44, 0.14);
+      padding: 0.9rem;
+    }
+
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.65rem;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 0.72rem;
+      margin-bottom: 0.72rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .singularity-sigil {
+      width: 34px;
+      height: 34px;
+      border: 2px solid var(--acid);
+      background: var(--panel-2);
+      color: var(--acid);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 0.95rem;
+      transform: rotate(45deg);
+      flex-shrink: 0;
+    }
+
+    .singularity-sigil span {
+      transform: rotate(-45deg);
+    }
+
+    h1 {
+      font-size: 1.45rem;
+      letter-spacing: 0.18em;
+      font-weight: 900;
+      color: var(--fg);
+    }
+
+    .glyph-strip {
+      font-family: "Cambria Math", "Apple Symbols", "Segoe UI Symbol", monospace;
+      font-size: 0.88rem;
+      letter-spacing: 0.18em;
+      color: var(--acid);
+      margin-top: 0.2rem;
+      word-break: break-word;
+    }
+
+    .sub {
+      font-size: 0.58rem;
+      color: var(--dim);
+      letter-spacing: 0.08em;
+      margin-top: 0.14rem;
+    }
+
+    .perf-badge {
+      border: 1px solid var(--line);
+      background: var(--off);
+      padding: 0.34rem 0.6rem;
+      font-size: 0.58rem;
+      color: var(--acid);
+      letter-spacing: 0.06em;
+    }
+
+    .scope-box {
+      background: var(--off);
+      border: 1px solid var(--line);
+      padding: 0.55rem 0.65rem;
+      margin-bottom: 0.7rem;
+    }
+
+    .scope-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.58rem;
+      color: var(--dim);
+      margin-bottom: 0.4rem;
+    }
+
+    .scope-meta strong { color: var(--fg); }
+
+    #scope-canvas {
+      width: 100%;
+      height: 78px;
+      display: block;
+      border: 1px solid #241D38;
+      background: #030206;
+    }
+
+    .bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.45rem;
+      background: var(--panel-2);
+      border: 1px solid var(--line);
+      padding: 0.45rem 0.6rem;
+      margin-bottom: 0.65rem;
+    }
+
+    .group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    button {
+      background: #07050C;
+      color: var(--fg);
+      border: 1px solid var(--line);
+      padding: 0.35rem 0.6rem;
+      font-family: inherit;
+      font-size: 0.62rem;
+      font-weight: bold;
+      letter-spacing: 0.07em;
+      cursor: pointer;
+    }
+
+    button:hover:not(:disabled) {
+      border-color: var(--acid);
+      color: var(--acid);
+    }
+
+    button.active {
+      background: var(--acid);
+      color: #040307;
+      border-color: var(--acid);
+    }
+
+    button:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    select, input[type="text"] {
+      background: #040307;
+      color: var(--fg);
+      border: 1px solid var(--line);
+      padding: 0.34rem 0.45rem;
+      font-family: inherit;
+      font-size: 0.62rem;
+      font-weight: bold;
+      letter-spacing: 0.05em;
+    }
+
+    input[type="text"] {
+      user-select: text;
+      outline: none;
+    }
+
+    input[type="text"]:focus {
+      border-color: var(--acid);
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 3px;
+      background: #2C2442;
+      outline: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 10px;
+      height: 14px;
+      background: var(--acid);
+      clip-path: polygon(0% 0%, 100% 50%, 0% 100%);
+      cursor: pointer;
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 10px;
+      height: 14px;
+      background: var(--acid);
+      border: none;
+      border-radius: 0;
+      cursor: pointer;
+    }
+
+    .bpm-box {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      min-width: 148px;
+      font-size: 0.62rem;
+    }
+
+    .bpm-box b {
+      color: var(--acid);
+      min-width: 2.2rem;
+      text-align: right;
+    }
+
+    .rack-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 0.65rem;
+      margin-bottom: 0.65rem;
+    }
+
+    .cell-card {
+      background: var(--off);
+      border: 1px solid var(--line);
+      padding: 0.55rem 0.62rem;
+    }
+
+    .card-head {
+      font-size: 0.61rem;
+      font-weight: bold;
+      letter-spacing: 0.08em;
+      color: var(--acid);
+      border-bottom: 1px solid #241D38;
+      padding-bottom: 0.28rem;
+      margin-bottom: 0.48rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .card-head span:last-child {
+      color: var(--dim);
+      font-weight: normal;
+      font-size: 0.54rem;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.45rem 0.55rem;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.42rem 0.48rem;
+    }
+
+    .ctrl {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+      font-size: 0.58rem;
+      color: var(--dim);
+    }
+
+    .ctrl-top {
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .ctrl-top b { color: var(--fg); }
+
+    .voc-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem;
+      width: 100%;
+    }
+
+    .voc-tag {
+      font-size: 0.61rem;
+      font-weight: bold;
+      color: var(--acid);
+      letter-spacing: 0.07em;
+    }
+
+    .voc-input {
+      flex: 1;
+      min-width: 185px;
+      max-width: 280px;
+    }
+
+    .voc-count {
+      font-size: 0.58rem;
+      color: var(--dim);
+      min-width: 38px;
+    }
+
+    .voc-glyph {
+      font-family: "Cambria Math", "Apple Symbols", "Segoe UI Symbol", monospace;
+      font-size: 0.75rem;
+      letter-spacing: 0.14em;
+      color: var(--uv);
+      border-left: 1px solid var(--line);
+      padding-left: 0.5rem;
+      margin-left: auto;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 205px;
+    }
+
+    .matrix {
+      background: var(--off);
+      border: 1px solid var(--line);
+      padding: 0.6rem;
+    }
+
+    .matrix-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      font-size: 0.58rem;
+      color: var(--dim);
+      border-bottom: 1px solid #241D38;
+      padding-bottom: 0.35rem;
+      margin-bottom: 0.48rem;
+    }
+
+    .tr-row {
+      display: grid;
+      grid-template-columns: 122px 82px 56px 24px 1fr;
+      gap: 0.32rem;
+      align-items: center;
+      margin-bottom: 0.34rem;
+    }
+
+    .tr-row:last-child { margin-bottom: 0; }
+
+    .tr-name {
+      font-size: 0.62rem;
+      font-weight: bold;
+      text-align: right;
+      padding-right: 0.2rem;
+      cursor: pointer;
+    }
+
+    .tr-name:hover { color: var(--acid); }
+
+    .len-sel {
+      width: 56px;
+      padding: 0.3rem 0.22rem;
+      font-size: 0.58rem;
+    }
+
+    .mute-btn {
+      width: 24px;
+      height: 22px;
+      padding: 0;
+      font-size: 0.58rem;
+      background: var(--fg);
+      color: var(--bg);
+      border: none;
+      clip-path: polygon(50% 0%, 100% 100%, 0% 100%);
+    }
+
+    .mute-btn.muted {
+      background: #231D34;
+      color: #6F6887;
+    }
+
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(16, 1fr);
+      gap: 3px;
+    }
+
+    .step {
+      aspect-ratio: 1;
+      min-height: 21px;
+      background: #0A0812;
+      border: 1px solid #2C2442;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .step.out-loop {
+      opacity: 0.2;
+      border-style: dashed;
+    }
+
+    .step:nth-child(4n+1) {
+      border-left: 2px solid var(--uv);
+    }
+
+    .step::before {
+      content: "";
+      width: 0;
+      height: 0;
+      border-left: 5px solid transparent;
+      border-right: 5px solid transparent;
+      border-bottom: 9px solid #352B50;
+    }
+
+    .step[data-inv="1"]::before {
+      border-bottom: none;
+      border-top: 9px solid #352B50;
+    }
+
+    .step.s1 {
+      border-color: var(--fg);
+      background: #1B152C;
+    }
+
+    .step.s1::before {
+      border-bottom-color: var(--fg);
+    }
+
+    .step.s1[data-inv="1"]::before {
+      border-top-color: var(--fg);
+    }
+
+    .step.s2 {
+      background: var(--acid);
+      border-color: var(--acid);
+    }
+
+    .step.s2::before {
+      border-bottom-color: #040307;
+    }
+
+    .step.s2[data-inv="1"]::before {
+      border-top-color: #040307;
+    }
+
+    .step.playhead {
+      outline: 2px solid var(--flare);
+      outline-offset: -2px;
+    }
+
+    .rec-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem;
+      flex: 1;
+    }
+
+    .rec-status {
+      font-size: 0.58rem;
+      color: var(--dim);
+      margin-left: auto;
+    }
+
+    .rec-btn.recording {
+      background: var(--flare);
+      color: #040307;
+      border-color: var(--flare);
+    }
+
+    @media (max-width: 880px) {
+      .rack-3 { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 720px) {
+      .tr-row { grid-template-columns: 84px 68px 48px 20px 1fr; }
+      .step { min-height: 16px; }
+      .voc-glyph { max-width: 100%; margin-left: 0; border-left: none; padding-left: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="rig">
+    <!-- HEADER -->
+    <div class="top-bar">
+      <div class="brand">
+        <div class="singularity-sigil"><span>&#8710;</span></div>
+        <div>
+          <h1>SINGULARITY DRUM</h1>
+          <div class="glyph-strip" id="alien-script">&#9651; &#926; &#8710; &#937; &#9661; &#934; &#8734; &#920; &#9650; &#936; &#8853; &#928; &#9660;</div>
+          <div class="sub">ZERO-ALLOC VOICE BUS · SUB-HARMONIC COLLIDER · EUCLIDEAN/MARKOV MUTATOR · HAWKING/KRAFTWERK 8-BIT TTS</div>
+        </div>
+      </div>
+      <div class="perf-badge" id="engine-perf">BUS: STATIC NODES · ZERO PER-HIT ALLOC</div>
+    </div>
+
+    <!-- LIVE PREVIEW SCOPE -->
+    <div class="scope-box">
+      <div class="scope-meta">
+        <span><strong>SINGULARITY SCOPE</strong> · POLYRHYTHMIC TRIANGLE MATRIX + REAL-TIME BUS TRACE</span>
+        <span id="scope-meta">TICK: 01 · KIT: SINGULARITY KIT A (SUB/SHARD) · COLLIDER: 64%</span>
+      </div>
+      <canvas id="scope-canvas" width="1000" height="78"></canvas>
+    </div>
+
+    <!-- TRANSPORT, EUCLIDEAN/MARKOV MUTATOR & KITS -->
+    <div class="bar">
+      <div class="group">
+        <button id="btn-play">&#9654; PLAY</button>
+        <button id="btn-stop">&#9632; STOP</button>
+        <button id="btn-clear">CLEAR</button>
+        <button id="btn-euclid">&#9651; EUCLID LOCK</button>
+        <button id="btn-perm-voices">&#8710; MUTATE DNA</button>
+        <button id="btn-perm-groove">&#9661; MUTATE STEP</button>
+      </div>
+
+      <div class="group">
+        <select id="sound-kit" title="Select Drum Kit">
+          <option value="singularity_a" selected>SINGULARITY KIT A (SUB/SHARD)</option>
+          <option value="singularity_b">SINGULARITY KIT B (HYPER-FM)</option>
+          <option value="singularity_c">SINGULARITY KIT C (VOID CLICK)</option>
+          <option value="alien_a">ALIEN DRUM KIT A (BURIAL/CHEE)</option>
+          <option value="alien_b">ALIEN DRUM KIT B (METALLIC VOID)</option>
+          <option value="alien_c">ALIEN DRUM KIT C (NEURO SHARD)</option>
+          <option value="xeno_prism">XENO KIT D (PRISM SHATTER)</option>
+          <option value="xeno_abysm">XENO KIT E (ABYSSAL CLICK)</option>
+          <option value="zed_hybrid">TR-666 ZED HYBRID</option>
+          <option value="tr808">TR-808 ANALOG SUB</option>
+          <option value="tr909">TR-909 HARD PUNCH</option>
+          <option value="md_fm">MACHINEDRUM FM</option>
+        </select>
+        <div class="bpm-box">
+          <span>BPM</span>
+          <input type="range" id="tempo" min="70" max="210" value="146" />
+          <b id="bpm-val">146</b>
+        </div>
+      </div>
+    </div>
+
+    <!-- HAWKING & KRAFTWERK 8-BIT TTS VOCODER (MAX 40 LETTERS) -->
+    <div class="bar">
+      <div class="voc-row">
+        <span class="voc-tag">&#9650; 8-BIT TTS VOCODER</span>
+        <input
+          type="text"
+          id="voc-text"
+          class="voc-input"
+          maxlength="40"
+          placeholder="TYPE UP TO 40 LETTERS..."
+          value="SINGULARITY IS THE NEW MACHINE"
+        />
+        <span class="voc-count" id="voc-count">32/40</span>
+        <select id="voc-style" title="TTS Voice Style">
+          <option value="hawking" selected>HAWKING MONOTONE</option>
+          <option value="kraftwerk">KRAFTWERK CODER</option>
+          <option value="alien_tts">XENO GLOTTAL</option>
+        </select>
+        <button id="btn-voc-speak">&#9650; SPEAK TTS</button>
+        <button id="btn-voc-step">SEQ TTS: OFF</button>
+        <div class="voc-glyph" id="voc-glyph">&#928;&#935;&#931; &#926;&#934;&#931;</div>
+      </div>
+    </div>
+
+    <!-- REC SESSION (1/2/3/4 BARS -> 16-BIT MONO 44.1kHz WAV) -->
+    <div class="bar">
+      <div class="rec-bar">
+        <button id="btn-rec" class="rec-btn">&#9650; REC SESSION</button>
+        <select id="rec-bars">
+          <option value="1">1 BAR</option>
+          <option value="2" selected>2 BARS</option>
+          <option value="3">3 BARS</option>
+          <option value="4">4 BARS</option>
+        </select>
+        <button id="btn-export" disabled>EXPORT WAV (16B/44.1K MONO)</button>
+        <span class="rec-status" id="rec-status">READY · POST ALIEN FX &amp; -6DB LIMITER</span>
+      </div>
+    </div>
+
+    <!-- 3-COLUMN RACK: TRANSIENT + SUB-COLLIDER | ALIEN FX | MASTER BUS -->
+    <div class="rack-3">
+      <div class="cell-card">
+        <div class="card-head">
+          <span>TRANSIENT &amp; SUB-COLLIDER</span>
+          <span>NEW: SUB-COLLIDE</span>
+        </div>
+        <div class="grid-2">
+          <div class="ctrl">
+            <div class="ctrl-top"><span>SNAP</span><b id="v-snap">90%</b></div>
+            <input type="range" id="m-snap" min="0" max="100" value="90" />
+          </div>
+          <div class="ctrl">
+            <div class="ctrl-top"><span>SUB-COLL</span><b id="v-collide">64%</b></div>
+            <input type="range" id="m-collide" min="0" max="100" value="64" />
+          </div>
+          <div class="ctrl">
+            <div class="ctrl-top"><span>METAL</span><b id="v-metal">78%</b></div>
+            <input type="range" id="m-metal" min="0" max="100" value="78" />
+          </div>
+          <div class="ctrl">
+            <div class="ctrl-top"><span>GRIT</span><b id="v-grit">80%</b></div>
+            <input type="range" id="m-grit" min="0" max="100" value="80" />
+          </div>
+        </div>
+      </div>
+
+      <!-- ALIEN FX: PHASE-SCISSOR & TACHYON WARP -->
+      <div class="cell-card">
+        <div class="card-head">
+          <span>ALIEN FX (OUTPUT)</span>
+          <span>SCISSOR + WARP</span>
+        </div>
+        <div class="grid-2">
+          <div class="ctrl">
+            <div class="ctrl-top"><span>PH-SCISSOR</span><b id="v-fx-scissor">58%</b></div>
+            <input type="range" id="fx-scissor" min="0" max="100" value="58" />
+          </div>
+          <div class="ctrl">
+            <div class="ctrl-top"><span>TACH-WARP</span><b id="v-fx-warp">52%</b></div>
+            <input type="range" id="fx-warp" min="0" max="100" value="52" />
+          </div>
+        </div>
+      </div>
+
+      <!-- MASTER BUS: 3-BAND EQ -> COMP -> -6DB LIMITER -->
+      <div class="cell-card">
+        <div class="card-head">
+          <span>3-BAND EQ &rarr; COMP &rarr; -6DB LIM</span>
+          <span>OUTPUT BUS</span>
+        </div>
+        <div class="grid-3">
+          <div class="ctrl">
+            <div class="ctrl-top"><span>LOW</span><b id="v-eq-lo">+2DB</b></div>
+            <input type="range" id="eq-lo" min="-12" max="12" step="1" value="2" />
+          </div>
+          <div class="ctrl">
+            <div class="ctrl-top"><span>MID</span><b id="v-eq-mid">-1DB</b></div>
+            <input type="range" id="eq-mid" min="-12" max="12" step="1" value="-1" />
+          </div>
+          <div class="ctrl">
+            <div class="ctrl-top"><span>HIGH</span><b id="v-eq-hi">+3DB</b></div>
+            <input type="range" id="eq-hi" min="-12" max="12" step="1" value="3" />
+          </div>
+          <div class="ctrl">
+            <div class="ctrl-top"><span>THRES</span><b id="v-comp">-18DB</b></div>
+            <input type="range" id="comp-th" min="-36" max="0" step="1" value="-18" />
+          </div>
+          <div class="ctrl">
+            <div class="ctrl-top"><span>RATIO</span><b id="v-rat">6:1</b></div>
+            <input type="range" id="comp-rat" min="1" max="16" step="1" value="6" />
+          </div>
+          <div class="ctrl">
+            <div class="ctrl-top"><span>LIMIT</span><b id="v-lim">-6.0DB</b></div>
+            <input type="range" id="lim-ceil" min="-12" max="-1" step="0.5" value="-6.0" />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 6-TRACK POLYRHYTHMIC 2D TRIANGLE MATRIX -->
+    <div class="matrix">
+      <div class="matrix-head">
+        <span>POLYRHYTHMIC LOOPS (3–16ST) · &#9650; = HIT · ACID = ACCENT · EUCLID LOCK</span>
+        <span>CLICK TRACK NAME TO AUDITION</span>
+      </div>
+      <div id="matrix"></div>
+    </div>
+  </div>
+
+  <script>
+    const GLYPH_MAP = {
+      A: "∆", B: "Β", C: "Ξ", D: "▽", E: "Ε", F: "Φ",
+      G: "⊕", H: "Η", I: "∩", J: "∪", K: "⋈", L: "∠",
+      M: "▲", N: "Ν", O: "Ω", P: "Π", Q: "⊙", R: "∼",
+      S: "⎣", T: "Θ", U: "∪", V: "▼", W: "Ψ", X: "⊠",
+      Y: "Υ", Z: "Ζ", "0": "∅", "1": "△", "2": "▽",
+      "3": "◇", "4": "▲", "5": "▼", "6": "∞", "7": "∴",
+      "8": "∵", "9": "⊛"
+    };
+
+    function toAlienGlyphs(str) {
+      return [...str.toUpperCase()]
+        .map(ch => ch === " " ? " " : (GLYPH_MAP[ch] || "△"))
+        .join("");
+    }
+
+    const vocInput = document.getElementById("voc-text");
+    const vocCount = document.getElementById("voc-count");
+    const vocGlyph = document.getElementById("voc-glyph");
+    const alienScript = document.getElementById("alien-script");
+
+    function updateVocDisplay() {
+      const val = vocInput.value.slice(0, 40);
+      vocInput.value = val;
+      vocCount.textContent = `${val.length}/40`;
+      vocGlyph.textContent = toAlienGlyphs(val || "SINGULARITY");
+      alienScript.textContent = `△ ${toAlienGlyphs(val || "SINGULARITY DRUM")} ▽`;
+    }
+    vocInput.addEventListener("input", updateVocDisplay);
+    updateVocDisplay();
+
+    // Pre-baked waveshaper curve lookup table (zero per-trigger math)
+    const curveCache = new Map();
+    function getCurve(amt, fold = false) {
+      const q = Math.max(0, Math.min(120, Math.round(amt / 5) * 5));
+      const k = `${fold ? "f" : "t"}_${q}`;
+      if (curveCache.has(k)) return curveCache.get(k);
+      const arr = new Float32Array(128);
+      const drive = Math.max(1, q);
+      for (let i = 0; i < 128; i++) {
+        const x = (i * 2) / 127 - 1;
+        arr[i] = fold
+          ? Math.sin(x * (1 + drive * 0.085))
+          : ((Math.PI + drive) * x) / (Math.PI + drive * Math.abs(x));
+      }
+      curveCache.set(k, arr);
+      return arr;
+    }
+
+    const TRACKS = [
+      { id: "bd", name: "01 Δ SING/SUB",   engine: "singularity_a", len: 16 },
+      { id: "sd", name: "02 Δ SHARD/RIM",  engine: "singularity_a", len: 16 },
+      { id: "lt", name: "03 Δ ORBIT/ZAP",  engine: "singularity_a", len: 11 },
+      { id: "ht", name: "04 Δ PRISM/PING", engine: "singularity_a", len: 13 },
+      { id: "ch", name: "05 Δ QUANT/TICK", engine: "singularity_a", len: 16 },
+      { id: "cp", name: "06 Δ FLUX/SNAP",  engine: "singularity_a", len: 14 }
+    ];
+
+    const TRACK_ENGINES = [
+      { v: "singularity_a", l: "SING-A" },
+      { v: "singularity_b", l: "SING-B" },
+      { v: "singularity_c", l: "SING-C" },
+      { v: "alien_a",       l: "ALIEN-A" },
+      { v: "alien_b",       l: "ALIEN-B" },
+      { v: "alien_c",       l: "ALIEN-C" },
+      { v: "xeno_prism",    l: "PRISM-D" },
+      { v: "xeno_abysm",    l: "ABYSS-E" },
+      { v: "tr808",         l: "TR-808" },
+      { v: "tr909",         l: "TR-909" },
+      { v: "md_fm",         l: "MD-FM" }
+    ];
+
+    const KIT_PRESETS = {
+      singularity_a: {
+        label: "SINGULARITY KIT A (SUB/SHARD)",
+        macros: { snap: 90, collide: 64, metal: 78, grit: 80 },
+        engines: ["singularity_a", "singularity_a", "singularity_a", "singularity_a", "singularity_a", "singularity_a"],
+        dna: [
+          { f: 44,   drop: 3.4, ratio: 1.5,   idx: 135, dec: 0.24, drv: 48 },
+          { f: 245,  drop: 2.3, ratio: 2.756, idx: 350, dec: 0.085,drv: 60 },
+          { f: 138,  drop: 2.6, ratio: 1.91,  idx: 320, dec: 0.075,drv: 54 },
+          { f: 470,  drop: 1.8, ratio: 3.414, idx: 470, dec: 0.055,drv: 58 },
+          { f: 6900, drop: 1.15,ratio: 1.618, idx: 420, dec: 0.028,drv: 64 },
+          { f: 1680, drop: 1.4, ratio: 2.236, idx: 390, dec: 0.08, drv: 68 }
+        ]
+      },
+      singularity_b: {
+        label: "SINGULARITY KIT B (HYPER-FM)",
+        macros: { snap: 94, collide: 76, metal: 95, grit: 86 },
+        engines: ["singularity_b", "singularity_b", "singularity_b", "singularity_b", "singularity_b", "singularity_b"],
+        dna: [
+          { f: 51,   drop: 4.0, ratio: 2.121, idx: 210, dec: 0.21, drv: 58 },
+          { f: 295,  drop: 2.6, ratio: 3.618, idx: 460, dec: 0.07, drv: 66 },
+          { f: 185,  drop: 2.9, ratio: 2.414, idx: 410, dec: 0.068,drv: 60 },
+          { f: 590,  drop: 2.1, ratio: 4.236, idx: 540, dec: 0.048,drv: 64 },
+          { f: 7600, drop: 1.2, ratio: 2.828, idx: 500, dec: 0.025,drv: 70 },
+          { f: 2120, drop: 1.5, ratio: 3.141, idx: 450, dec: 0.072,drv: 74 }
+        ]
+      },
+      singularity_c: {
+        label: "SINGULARITY KIT C (VOID CLICK)",
+        macros: { snap: 98, collide: 88, metal: 72, grit: 92 },
+        engines: ["singularity_c", "singularity_c", "singularity_c", "singularity_c", "singularity_c", "singularity_c"],
+        dna: [
+          { f: 39,   drop: 3.7, ratio: 1.272, idx: 150, dec: 0.26, drv: 66 },
+          { f: 190,  drop: 2.4, ratio: 2.236, idx: 310, dec: 0.08, drv: 74 },
+          { f: 112,  drop: 2.7, ratio: 1.732, idx: 290, dec: 0.072,drv: 68 },
+          { f: 330,  drop: 1.9, ratio: 3.141, idx: 410, dec: 0.052,drv: 72 },
+          { f: 5600, drop: 1.1, ratio: 1.483, idx: 360, dec: 0.024,drv: 80 },
+          { f: 1290, drop: 1.3, ratio: 1.932, idx: 350, dec: 0.078,drv: 82 }
+        ]
+      },
+      alien_a: {
+        label: "ALIEN DRUM KIT A (BURIAL/CHEE)",
+        macros: { snap: 88, collide: 48, metal: 74, grit: 76 },
+        engines: ["alien_a", "alien_a", "alien_a", "alien_a", "alien_a", "alien_a"],
+        dna: [
+          { f: 46,   drop: 3.1, ratio: 1.414, idx: 95,  dec: 0.23, drv: 42 },
+          { f: 235,  drop: 2.2, ratio: 2.618, idx: 310, dec: 0.09, drv: 55 },
+          { f: 145,  drop: 2.4, ratio: 1.732, idx: 290, dec: 0.08, drv: 48 },
+          { f: 420,  drop: 1.6, ratio: 3.141, idx: 440, dec: 0.06, drv: 52 },
+          { f: 6400, drop: 1.15,ratio: 1.618, idx: 390, dec: 0.03, drv: 60 },
+          { f: 1580, drop: 1.35,ratio: 2.236, idx: 360, dec: 0.085,drv: 64 }
+        ]
+      },
+      alien_b: {
+        label: "ALIEN DRUM KIT B (METALLIC VOID)",
+        macros: { snap: 92, collide: 58, metal: 94, grit: 70 },
+        engines: ["alien_b", "alien_b", "alien_b", "alien_b", "alien_b", "alien_b"],
+        dna: [
+          { f: 52,   drop: 3.8, ratio: 1.618, idx: 150, dec: 0.20, drv: 46 },
+          { f: 280,  drop: 2.5, ratio: 3.414, idx: 420, dec: 0.075,drv: 58 },
+          { f: 175,  drop: 2.8, ratio: 2.317, idx: 370, dec: 0.07, drv: 50 },
+          { f: 540,  drop: 1.9, ratio: 4.123, idx: 510, dec: 0.05, drv: 55 },
+          { f: 7200, drop: 1.2, ratio: 2.756, idx: 480, dec: 0.026,drv: 62 },
+          { f: 1950, drop: 1.45,ratio: 2.828, idx: 410, dec: 0.08, drv: 66 }
+        ]
+      },
+      alien_c: {
+        label: "ALIEN DRUM KIT C (NEURO SHARD)",
+        macros: { snap: 95, collide: 70, metal: 85, grit: 90 },
+        engines: ["alien_c", "alien_c", "alien_c", "alien_c", "alien_c", "alien_c"],
+        dna: [
+          { f: 48,   drop: 4.2, ratio: 1.5,   idx: 180, dec: 0.21, drv: 62 },
+          { f: 210,  drop: 2.1, ratio: 2.91,  idx: 390, dec: 0.10, drv: 72 },
+          { f: 120,  drop: 2.6, ratio: 1.91,  idx: 350, dec: 0.085,drv: 68 },
+          { f: 340,  drop: 1.8, ratio: 3.732, idx: 490, dec: 0.055,drv: 70 },
+          { f: 6800, drop: 1.1, ratio: 1.85,  idx: 450, dec: 0.028,drv: 75 },
+          { f: 1420, drop: 1.3, ratio: 2.12,  idx: 430, dec: 0.09, drv: 78 }
+        ]
+      },
+      xeno_prism: {
+        label: "XENO KIT D (PRISM SHATTER)",
+        macros: { snap: 90, collide: 62, metal: 96, grit: 82 },
+        engines: ["xeno_prism", "xeno_prism", "xeno_prism", "xeno_prism", "xeno_prism", "xeno_prism"],
+        dna: [
+          { f: 55,   drop: 3.6, ratio: 2.236, idx: 210, dec: 0.18, drv: 54 },
+          { f: 320,  drop: 2.7, ratio: 3.873, idx: 490, dec: 0.07, drv: 66 },
+          { f: 195,  drop: 2.9, ratio: 2.718, idx: 430, dec: 0.065,drv: 58 },
+          { f: 660,  drop: 2.0, ratio: 4.669, idx: 560, dec: 0.045,drv: 64 },
+          { f: 7900, drop: 1.25,ratio: 3.141, idx: 520, dec: 0.024,drv: 70 },
+          { f: 2300, drop: 1.5, ratio: 3.414, idx: 470, dec: 0.075,drv: 72 }
+        ]
+      },
+      xeno_abysm: {
+        label: "XENO KIT E (ABYSSAL CLICK)",
+        macros: { snap: 96, collide: 80, metal: 68, grit: 86 },
+        engines: ["xeno_abysm", "xeno_abysm", "xeno_abysm", "xeno_abysm", "xeno_abysm", "xeno_abysm"],
+        dna: [
+          { f: 41,   drop: 3.4, ratio: 1.272, idx: 120, dec: 0.25, drv: 58 },
+          { f: 175,  drop: 2.3, ratio: 2.121, idx: 280, dec: 0.085,drv: 68 },
+          { f: 105,  drop: 2.5, ratio: 1.618, idx: 260, dec: 0.075,drv: 62 },
+          { f: 295,  drop: 1.7, ratio: 2.828, idx: 370, dec: 0.055,drv: 65 },
+          { f: 5100, drop: 1.1, ratio: 1.414, idx: 330, dec: 0.026,drv: 74 },
+          { f: 1180, drop: 1.25,ratio: 1.732, idx: 320, dec: 0.08, drv: 76 }
+        ]
+      },
+      zed_hybrid: {
+        label: "TR-666 ZED HYBRID",
+        macros: { snap: 82, collide: 50, metal: 76, grit: 70 },
+        engines: ["tr808", "alien_a", "md_fm", "alien_b", "tr909", "alien_c"],
+        dna: [
+          { f: 50,   drop: 3.5, ratio: 1.414, idx: 110, dec: 0.32, drv: 35 },
+          { f: 225,  drop: 2.1, ratio: 2.618, idx: 300, dec: 0.10, drv: 52 },
+          { f: 110,  drop: 1.7, ratio: 1.732, idx: 240, dec: 0.17, drv: 40 },
+          { f: 460,  drop: 1.7, ratio: 3.414, idx: 460, dec: 0.06, drv: 54 },
+          { f: 5800, drop: 1.1, ratio: 1.618, idx: 420, dec: 0.04, drv: 50 },
+          { f: 1450, drop: 1.3, ratio: 2.12,  idx: 380, dec: 0.10, drv: 65 }
+        ]
+      },
+      tr808: {
+        label: "TR-808 ANALOG SUB",
+        macros: { snap: 65, collide: 35, metal: 55, grit: 45 },
+        engines: ["tr808", "tr808", "tr808", "tr808", "tr808", "tr808"],
+        dna: [
+          { f: 48,   drop: 3.2, ratio: 1.483, idx: 70,  dec: 0.40, drv: 25 },
+          { f: 185,  drop: 1.7, ratio: 1.932, idx: 180, dec: 0.15, drv: 32 },
+          { f: 95,   drop: 1.5, ratio: 1.483, idx: 140, dec: 0.20, drv: 28 },
+          { f: 220,  drop: 1.4, ratio: 2.546, idx: 210, dec: 0.16, drv: 30 },
+          { f: 6200, drop: 1.05,ratio: 1.932, idx: 310, dec: 0.045,drv: 35 },
+          { f: 1250, drop: 1.15,ratio: 1.483, idx: 240, dec: 0.16, drv: 38 }
+        ]
+      },
+      tr909: {
+        label: "TR-909 HARD PUNCH",
+        macros: { snap: 86, collide: 42, metal: 68, grit: 60 },
+        engines: ["tr909", "tr909", "tr909", "tr909", "tr909", "tr909"],
+        dna: [
+          { f: 54,   drop: 3.8, ratio: 1.414, idx: 95,  dec: 0.28, drv: 40 },
+          { f: 195,  drop: 2.0, ratio: 2.414, idx: 240, dec: 0.14, drv: 44 },
+          { f: 115,  drop: 1.8, ratio: 1.732, idx: 200, dec: 0.16, drv: 38 },
+          { f: 250,  drop: 1.5, ratio: 2.828, idx: 280, dec: 0.13, drv: 42 },
+          { f: 6600, drop: 1.1, ratio: 1.618, idx: 360, dec: 0.04, drv: 48 },
+          { f: 1400, drop: 1.25,ratio: 1.91,  idx: 300, dec: 0.15, drv: 50 }
+        ]
+      },
+      md_fm: {
+        label: "MACHINEDRUM FM",
+        macros: { snap: 85, collide: 55, metal: 92, grit: 75 },
+        engines: ["md_fm", "md_fm", "md_fm", "md_fm", "md_fm", "md_fm"],
+        dna: [
+          { f: 50,   drop: 3.6, ratio: 1.618, idx: 165, dec: 0.26, drv: 48 },
+          { f: 215,  drop: 2.1, ratio: 3.141, idx: 390, dec: 0.12, drv: 56 },
+          { f: 130,  drop: 2.2, ratio: 2.236, idx: 350, dec: 0.13, drv: 50 },
+          { f: 310,  drop: 1.7, ratio: 3.732, idx: 460, dec: 0.10, drv: 54 },
+          { f: 6000, drop: 1.15,ratio: 2.414, idx: 440, dec: 0.038,drv: 58 },
+          { f: 1500, drop: 1.3, ratio: 2.618, idx: 380, dec: 0.13, drv: 60 }
+        ]
+      }
+    };
+
+    let dna = JSON.parse(JSON.stringify(KIT_PRESETS.singularity_a.dna));
+    const MAX_STEPS = 16;
+    const pattern = TRACKS.map(() => Array(MAX_STEPS).fill(0));
+    const muted = TRACKS.map(() => false);
+    const macros = { snap: 0.90, collide: 0.64, metal: 0.78, grit: 0.80 };
+    const alienFx = { scissor: 0.58, warp: 0.52 };
+
+    // Persistent audio bus & noise buffer (created once; zero per-step allocation of noise/EQ/comp/limiter)
+    let ctx = null, masterBus = null, scissorFilter = null, warpShaper = null, warpDepth = null;
+    let eqLo = null, eqMid = null, eqHi = null, comp = null, limiter = null, analyser = null, timeData = null;
+    let noiseBuf = null, isPlaying = false, tick = 0, nextTime = 0, timer = null, tempo = 146;
+    let vocStepMode = false, vocCursor = 0;
+
+    function updateScopeMeta() {
+      const kitKey = document.getElementById("sound-kit").value;
+      const kitName = KIT_PRESETS[kitKey]?.label || kitKey;
+      const col = Math.round(macros.collide * 100);
+      document.getElementById("scope-meta").textContent =
+        `TICK: ${String(tick + 1).padStart(2, "0")} · KIT: ${kitName} · COLLIDER: ${col}%`;
+    }
+
+    function ensureAudio() {
+      if (!ctx) {
+        ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: "interactive" });
+
+        masterBus = ctx.createGain();
+        masterBus.gain.value = 0.92;
+
+        scissorFilter = ctx.createBiquadFilter();
+        scissorFilter.type = "peaking";
+        scissorFilter.frequency.value = 1950;
+        scissorFilter.Q.value = 4.5;
+        scissorFilter.gain.value = 6.0;
+
+        const fxDry = ctx.createGain();
+        const fxWet = ctx.createGain();
+        warpShaper = ctx.createWaveShaper();
+        warpShaper.curve = getCurve(52, true);
+        warpDepth = ctx.createGain();
+
+        const updateFxMix = () => {
+          const w = Math.max(alienFx.scissor, alienFx.warp) * 0.65;
+          fxDry.gain.value = 1 - w * 0.45;
+          fxWet.gain.value = 0.25 + w * 0.85;
+          scissorFilter.Q.value = 1.5 + alienFx.scissor * 9.0;
+          scissorFilter.gain.value = alienFx.scissor * 9.0;
+          warpShaper.curve = getCurve(15 + alienFx.warp * 95, true);
+          updateScopeMeta();
+        };
+        window.__updateAlienFx = updateFxMix;
+
+        eqLo = ctx.createBiquadFilter();
+        eqLo.type = "lowshelf"; eqLo.frequency.value = 110; eqLo.gain.value = 2;
+
+        eqMid = ctx.createBiquadFilter();
+        eqMid.type = "peaking"; eqMid.frequency.value = 1400; eqMid.Q.value = 1.1; eqMid.gain.value = -1;
+
+        eqHi = ctx.createBiquadFilter();
+        eqHi.type = "highshelf"; eqHi.frequency.value = 6800; eqHi.gain.value = 3;
+
+        comp = ctx.createDynamicsCompressor();
+        comp.threshold.value = -18; comp.knee.value = 6; comp.ratio.value = 6;
+        comp.attack.value = 0.003; comp.release.value = 0.09;
+
+        const makeup = ctx.createGain();
+        makeup.gain.value = 1.25;
+
+        limiter = ctx.createDynamicsCompressor();
+        limiter.threshold.value = -6.0; limiter.knee.value = 0; limiter.ratio.value = 20;
+        limiter.attack.value = 0.0005; limiter.release.value = 0.035;
+
+        analyser = ctx.createAnalyser();
+        analyser.fftSize = 256;
+        timeData = new Uint8Array(analyser.fftSize);
+
+        masterBus.connect(fxDry);
+        masterBus.connect(scissorFilter);
+        scissorFilter.connect(warpShaper);
+        warpShaper.connect(warpDepth);
+        warpDepth.connect(fxWet);
+
+        fxDry.connect(eqLo);
+        fxWet.connect(eqLo);
+        eqLo.connect(eqMid);
+        eqMid.connect(eqHi);
+        eqHi.connect(comp);
+        comp.connect(makeup);
+        makeup.connect(limiter);
+        limiter.connect(analyser);
+        limiter.connect(ctx.destination);
+
+        updateFxMix();
+
+        // Single shared noise buffer across all voices & steps
+        const len = Math.floor(ctx.sampleRate * 0.45);
+        noiseBuf = ctx.createBuffer(1, len, ctx.sampleRate);
+        const d = noiseBuf.getChannelData(0);
+        for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+
+        initRecorder();
+      }
+      if (ctx.state === "suspended") ctx.resume();
+      return ctx;
+    }
+
+    function pulseAlienFxOnTick(tIdx, time) {
+      if (!ctx || !scissorFilter) return;
+      if (alienFx.scissor > 0.02) {
+        const jumpFreq = 450 + ((tIdx * 653 + ((tIdx * 197) % 900)) % 4700);
+        scissorFilter.frequency.setTargetAtTime(jumpFreq, time, 0.004);
+      }
+      if (alienFx.warp > 0.02 && warpDepth) {
+        const pinch = 0.4 + Math.sin(tIdx * 1.9 + alienFx.warp * 6) * 0.35 * alienFx.warp;
+        warpDepth.gain.setTargetAtTime(Math.max(0.05, pinch), time, 0.003);
+      }
+    }
+
+    // ── HAWKING & KRAFTWERK 8-BIT TTS VOCODER ──────────────────────────────
+    function synthTtsChar(ch, time, dur = 0.085) {
+      ensureAudio();
+      const style = document.getElementById("voc-style").value;
+      const upper = ch.toUpperCase();
+      const code = upper.charCodeAt(0);
+      const isVowel = "AEIOUY".includes(upper);
+
+      let f0 = 104;
+      let formant = 620;
+      let qVal = 8.0;
+      let waveType = "sawtooth";
+
+      if (style === "hawking") {
+        f0 = isVowel ? 102 : 116;
+        const formants = { A: 720, E: 540, I: 390, O: 460, U: 330, Y: 420 };
+        formant = isVowel ? (formants[upper] || 580) : (1680 + ((code * 53) % 2400));
+        qVal = isVowel ? 8.5 : 3.5;
+        waveType = isVowel ? "sawtooth" : "square";
+      } else if (style === "kraftwerk") {
+        const scale = [110, 130.81, 146.83, 164.81, 196, 220];
+        f0 = scale[code % scale.length];
+        formant = isVowel ? 550 + ((code * 37) % 900) : 2100 + ((code * 61) % 2600);
+        qVal = isVowel ? 9.0 : 4.0;
+        waveType = "square";
+      } else {
+        f0 = 84 + ((code * 29) % 230);
+        formant = 480 + ((code * 79) % 3200);
+        qVal = 6.0;
+        waveType = "sawtooth";
+      }
+
+      const osc = ctx.createOscillator();
+      const sub = ctx.createOscillator();
+      const bpf = ctx.createBiquadFilter();
+      const env = ctx.createGain();
+      const crunch = ctx.createWaveShaper();
+      crunch.curve = getCurve(style === "hawking" ? 70 : 85, true);
+
+      osc.type = waveType;
+      osc.frequency.setValueAtTime(f0, time);
+      if (style === "alien_tts") {
+        osc.frequency.exponentialRampToValueAtTime(Math.max(45, f0 * 1.48), time + dur);
+      } else {
+        osc.frequency.setValueAtTime(f0 * (style === "hawking" ? 0.96 : 1.0), time + dur * 0.8);
+      }
+
+      sub.type = "square";
+      sub.frequency.setValueAtTime(f0 * 0.5, time);
+
+      bpf.type = "bandpass";
+      bpf.frequency.setValueAtTime(formant, time);
+      bpf.Q.value = qVal;
+
+      env.gain.setValueAtTime(0.001, time);
+      env.gain.linearRampToValueAtTime(0.45, time + 0.007);
+      env.gain.exponentialRampToValueAtTime(0.001, time + dur);
+
+      osc.connect(bpf); sub.connect(bpf);
+      bpf.connect(crunch); crunch.connect(env);
+      env.connect(masterBus);
+
+      osc.start(time); sub.start(time);
+      osc.stop(time + dur + 0.015); sub.stop(time + dur + 0.015);
+    }
+
+    function speakTtsPhrase() {
+      ensureAudio();
+      const raw = (vocInput.value || "SINGULARITY IS THE NEW MACHINE").slice(0, 40);
+      const stepSec = Math.max(0.055, Math.min(0.12, (60 / tempo) / 2.2));
+      let cursorTime = ctx.currentTime + 0.01;
+      for (let i = 0; i < raw.length; i++) {
+        if (raw[i] !== " ") synthTtsChar(raw[i], cursorTime, stepSec * 0.88);
+        cursorTime += stepSec;
+      }
+    }
+
+    // ── SUB-HARMONIC COLLIDER + SYNTHESIS ENGINE ────────────────────────────
+    // Sub-Collider: pairs the primary carrier with a sub-harmonic collision oscillator
+    // that bends downward into a sub-octave collision when SUB-COLL is raised.
+    function triggerVoice(ci, time, accent = 1.0) {
+      ensureAudio();
+      const v = dna[ci];
+      const eng = TRACKS[ci].engine;
+      const isAlien = eng.startsWith("alien_") || eng.startsWith("xeno_") || eng.startsWith("singularity_");
+      const drift = (Math.random() - 0.5) * (isAlien ? 0.17 : 0.08);
+      const freq = v.f * (1 + drift);
+      const punch = (eng === "tr909" || eng === "alien_c" || eng === "xeno_prism" || eng.startsWith("singularity_")) ? 1.35 : 1.0;
+
+      const envScale = isAlien ? 0.66 : (eng === "tr808" ? 1.2 : 0.88);
+      const dec = Math.max(0.02, v.dec * envScale * (0.7 + macros.grit * 0.4));
+
+      const shaper = ctx.createWaveShaper();
+      const foldMode = eng === "alien_b" || eng === "alien_c" || eng === "xeno_prism" || eng.startsWith("singularity_") || macros.grit > 0.85;
+      shaper.curve = getCurve(v.drv * (0.35 + macros.grit * 1.35) * accent, foldMode);
+      shaper.connect(masterBus);
+
+      if (macros.snap > 0.04) {
+        const clk = ctx.createOscillator();
+        const cg = ctx.createGain();
+        clk.type = eng === "alien_a" || eng === "xeno_abysm" ? "triangle" : "sawtooth";
+        const clickStart = isAlien ? (ci === 0 ? 2050 : 5600 + Math.random() * 1900) : (ci === 0 ? 2400 : 4600);
+        clk.frequency.setValueAtTime(clickStart, time);
+        clk.frequency.exponentialRampToValueAtTime(isAlien ? 200 : 120, time + 0.01);
+        cg.gain.setValueAtTime(0.62 * macros.snap * accent * punch, time);
+        cg.gain.exponentialRampToValueAtTime(0.001, time + 0.012);
+        clk.connect(cg); cg.connect(shaper);
+        clk.start(time); clk.stop(time + 0.014);
+      }
+
+      let voiceDest = shaper;
+      if (isAlien && ci >= 1) {
+        const res = ctx.createBiquadFilter();
+        res.type = "bandpass";
+        const mult = eng === "alien_a" ? 2.3 : eng === "alien_b" ? 3.6 : eng === "xeno_prism" ? 4.4 : 3.2;
+        const resFreq = freq * (mult + Math.random() * 1.4);
+        res.frequency.setValueAtTime(Math.min(11500, resFreq), time);
+        res.frequency.exponentialRampToValueAtTime(Math.max(170, resFreq * 0.55), time + dec);
+        res.Q.value = (eng === "alien_b" || eng === "xeno_prism" || eng.startsWith("singularity_")) ? 9.2 : 5.4;
+
+        const resGain = ctx.createGain();
+        resGain.gain.value = 1.65;
+        res.connect(resGain);
+        resGain.connect(shaper);
+        voiceDest = res;
+      }
+
+      if (ci <= 3) {
+        const car = ctx.createOscillator();
+        const mod = ctx.createOscillator();
+        const mg = ctx.createGain();
+        const env = ctx.createGain();
+
+        car.type = (ci === 1 || eng === "alien_a" || eng === "xeno_abysm") ? "triangle" : "sine";
+        const startHz = Math.max(30, freq * v.drop * punch);
+        const collideFloor = Math.max(20, freq * (1 - macros.collide * 0.55));
+        car.frequency.setValueAtTime(startHz, time);
+        car.frequency.exponentialRampToValueAtTime(collideFloor, time + Math.min(dec * 0.85, 0.055));
+
+        mod.type = (eng === "md_fm" || eng === "alien_b" || eng === "alien_c" || eng === "xeno_prism" || eng.startsWith("singularity_")) ? "sawtooth" : "triangle";
+        mod.frequency.setValueAtTime(freq * v.ratio * (1 + drift), time);
+        mg.gain.setValueAtTime(v.idx * macros.metal * (isAlien ? 1.6 : 1.15) * accent, time);
+        mg.gain.exponentialRampToValueAtTime(0.4, time + dec * 0.65);
+
+        env.gain.setValueAtTime(0.88 * accent, time);
+        env.gain.exponentialRampToValueAtTime(0.001, time + dec);
+
+        mod.connect(mg); mg.connect(car.frequency);
+        car.connect(env); env.connect(voiceDest);
+        car.start(time); mod.start(time);
+        car.stop(time + dec + 0.02); mod.stop(time + dec + 0.02);
+
+        // Sub-harmonic collision voice on low/mid tracks
+        if (macros.collide > 0.05 && ci <= 2) {
+          const subOsc = ctx.createOscillator();
+          const subGain = ctx.createGain();
+          subOsc.type = "sine";
+          const subStart = Math.max(24, freq * 0.5 * (1 + macros.collide));
+          subOsc.frequency.setValueAtTime(subStart, time);
+          subOsc.frequency.exponentialRampToValueAtTime(Math.max(18, freq * 0.45), time + dec);
+          subGain.gain.setValueAtTime(0.55 * macros.collide * accent, time);
+          subGain.gain.exponentialRampToValueAtTime(0.001, time + dec);
+          subOsc.connect(subGain); subGain.connect(shaper);
+          subOsc.start(time); subOsc.stop(time + dec + 0.02);
+        }
+      }
+
+      if (ci === 1 || ci === 4 || ci === 5 || (isAlien && ci >= 2)) {
+        const ns = ctx.createBufferSource();
+        const flt = ctx.createBiquadFilter();
+        const ng = ctx.createGain();
+        ns.buffer = noiseBuf;
+
+        if (ci === 4) {
+          flt.type = "highpass";
+          flt.frequency.value = eng === "alien_a" ? 5200 : 7000;
+        } else {
+          flt.type = "bandpass";
+          flt.frequency.value = isAlien ? (1650 + ci * 450) : (ci === 1 ? 2400 : 1350);
+          flt.Q.value = isAlien ? 3.5 : 1.8;
+        }
+
+        if (ci === 5) {
+          const gap = isAlien ? 0.005 : 0.008;
+          ng.gain.setValueAtTime(0.001, time);
+          [0, gap, gap * 2].forEach((off, idx) => {
+            ng.gain.setValueAtTime(0.68 * accent * (1 - idx * 0.16), time + off);
+            ng.gain.exponentialRampToValueAtTime(0.04, time + off + gap * 0.7);
+          });
+          ng.gain.exponentialRampToValueAtTime(0.001, time + gap * 2 + dec);
+        } else {
+          const nLevel = (ci === 2 || ci === 3) ? 0.32 : 0.56;
+          ng.gain.setValueAtTime(nLevel * accent * (0.5 + macros.metal * 0.7), time);
+          ng.gain.exponentialRampToValueAtTime(0.001, time + dec);
+        }
+
+        ns.connect(flt); flt.connect(ng); ng.connect(voiceDest);
+        ns.start(time); ns.stop(time + dec + 0.03);
+      }
+    }
+
+    // ── POLYRHYTHMIC LOOKAHEAD SCHEDULER ─────────────────────────────────────
+    function scheduler() {
+      while (nextTime < ctx.currentTime + 0.05) {
+        const tIdx = tick;
+        const t = nextTime;
+        pulseAlienFxOnTick(tIdx, t);
+
+        const activeSteps = TRACKS.map((tr, ci) => {
+          const s = tIdx % tr.len;
+          const val = pattern[ci][s];
+          if (val > 0 && !muted[ci]) triggerVoice(ci, t, val === 2 ? 1.45 : 1.0);
+          return s;
+        });
+
+        if (vocStepMode) {
+          const txt = (vocInput.value || "SINGULARITY").replace(/\s+/g, "");
+          if (txt.length > 0 && tIdx % 2 === 0) {
+            synthTtsChar(txt[vocCursor % txt.length], t, (60 / tempo) / 4.2);
+            vocCursor++;
+          }
+        }
+
+        const ms = Math.max(0, (t - ctx.currentTime) * 1000);
+        setTimeout(() => {
+          if (!isPlaying) return;
+          document.querySelectorAll(".step.playhead").forEach(e => e.classList.remove("playhead"));
+          activeSteps.forEach((s, ci) => {
+            const cell = document.querySelector(`.step[data-ci="${ci}"][data-s="${s}"]`);
+            if (cell) cell.classList.add("playhead");
+          });
+          updateScopeMeta();
+        }, ms);
+
+        nextTime += 60.0 / tempo / 4;
+        tick = (tick + 1) % 960;
+      }
+      timer = setTimeout(scheduler, 15);
+    }
+
+    function play() {
+      ensureAudio();
+      if (isPlaying) return;
+      isPlaying = true;
+      tick = 0;
+      vocCursor = 0;
+      nextTime = ctx.currentTime + 0.02;
+      document.getElementById("btn-play").classList.add("active");
+      scheduler();
+    }
+
+    function stop() {
+      isPlaying = false;
+      clearTimeout(timer);
+      document.getElementById("btn-play").classList.remove("active");
+      document.querySelectorAll(".step.playhead").forEach(e => e.classList.remove("playhead"));
+    }
+
+    // ── SINGULARITY SCOPE CANVAS ─────────────────────────────────────────────
+    const canvas = document.getElementById("scope-canvas");
+    const pctx = canvas.getContext("2d");
+
+    function renderScope() {
+      const w = canvas.width;
+      const h = canvas.height;
+      pctx.clearRect(0, 0, w, h);
+
+      const colW = w / MAX_STEPS;
+      const rowH = h / TRACKS.length;
+
+      for (let s = 0; s < MAX_STEPS; s++) {
+        pctx.strokeStyle = s % 4 === 0 ? "#2A2140" : "#141021";
+        pctx.beginPath();
+        pctx.moveTo(s * colW, 0);
+        pctx.lineTo(s * colW, h);
+        pctx.stroke();
+      }
+
+      for (let ci = 0; ci < TRACKS.length; ci++) {
+        const curS = tick % TRACKS[ci].len;
+        if (isPlaying) {
+          pctx.fillStyle = "rgba(157, 92, 255, 0.12)";
+          pctx.fillRect(curS * colW, ci * rowH, colW, rowH);
+        }
+        for (let s = 0; s < TRACKS[ci].len; s++) {
+          const v = pattern[ci][s];
+          if (v > 0 && !muted[ci]) {
+            const cx = s * colW + colW * 0.5;
+            const cy = ci * rowH + rowH * 0.5;
+            const r = v === 2 ? 4.5 : 3.0;
+            pctx.fillStyle = v === 2 ? "#B8FF2C" : "rgba(244, 242, 250, 0.72)";
+            pctx.beginPath();
+            pctx.moveTo(cx, cy - r);
+            pctx.lineTo(cx + r, cy + r);
+            pctx.lineTo(cx - r, cy + r);
+            pctx.closePath();
+            pctx.fill();
+          }
+        }
+      }
+
+      pctx.lineWidth = 1.6;
+      pctx.strokeStyle = "#F4F2FA";
+      pctx.beginPath();
+      if (analyser && timeData && isPlaying) {
+        analyser.getByteTimeDomainData(timeData);
+        for (let i = 0; i < timeData.length; i++) {
+          const x = (i / (timeData.length - 1)) * w;
+          const norm = (timeData[i] - 128) / 128;
+          const y = h * 0.5 + norm * (h * 0.38);
+          if (i === 0) pctx.moveTo(x, y);
+          else pctx.lineTo(x, y);
+        }
+      } else {
+        pctx.moveTo(0, h * 0.5);
+        pctx.lineTo(w, h * 0.5);
+      }
+      pctx.stroke();
+
+      requestAnimationFrame(renderScope);
+    }
+    requestAnimationFrame(renderScope);
+
+    // ── REC SESSION -> 16-BIT MONO 44100HZ WAV ────────────────────────────────
+    let recNode = null, recSink = null, isRec = false, recTarget = 0, recCount = 0, recChunks = [], wavBlob = null, autoStarted = false;
+
+    function initRecorder() {
+      if (recNode) return;
+      recNode = ctx.createScriptProcessor(2048, 2, 1);
+      recSink = ctx.createGain();
+      recSink.gain.value = 0;
+      recNode.onaudioprocess = (e) => {
+        if (!isRec) return;
+        const l = e.inputBuffer.getChannelData(0);
+        const r = e.inputBuffer.numberOfChannels > 1 ? e.inputBuffer.getChannelData(1) : l;
+        const rem = recTarget - recCount;
+        if (rem <= 0) { finishRec(); return; }
+        const take = Math.min(l.length, rem);
+        const buf = new Float32Array(take);
+        for (let i = 0; i < take; i++) buf[i] = 0.5 * (l[i] + r[i]);
+        recChunks.push(buf);
+        recCount += take;
+        if (recCount >= recTarget) finishRec();
+      };
+      limiter.connect(recNode);
+      recNode.connect(recSink);
+      recSink.connect(ctx.destination);
+    }
+
+    function encodeMono44kWav(samples, srcRate) {
+      const dstRate = 44100;
+      const ratio = srcRate / dstRate;
+      const outLen = Math.max(1, Math.round(samples.length / ratio));
+      const dataBytes = outLen * 2;
+      const ab = new ArrayBuffer(44 + dataBytes);
+      const v = new DataView(ab);
+      const wStr = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+
+      wStr(0, "RIFF"); v.setUint32(4, 36 + dataBytes, true); wStr(8, "WAVE");
+      wStr(12, "fmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true);
+      v.setUint16(22, 1, true); v.setUint32(24, dstRate, true); v.setUint32(28, dstRate * 2, true);
+      v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+      wStr(36, "data"); v.setUint32(40, dataBytes, true);
+
+      let off = 44;
+      for (let i = 0; i < outLen; i++) {
+        const pos = i * ratio;
+        const idx = Math.floor(pos);
+        const frac = pos - idx;
+        const s0 = samples[idx] || 0;
+        const s1 = samples[idx + 1] !== undefined ? samples[idx + 1] : s0;
+        const s = Math.max(-1, Math.min(1, s0 + frac * (s1 - s0)));
+        v.setInt16(off, s < 0 ? Math.round(s * 0x8000) : Math.round(s * 0x7fff), true);
+        off += 2;
+      }
+      return new Blob([ab], { type: "audio/wav" });
+    }
+
+    function startRec() {
+      ensureAudio();
+      if (isRec) { finishRec(); return; }
+      const bars = parseInt(document.getElementById("rec-bars").value, 10) || 2;
+      const sec = bars * (60.0 / tempo) * 4;
+      recTarget = Math.round(sec * ctx.sampleRate);
+      recCount = 0;
+      recChunks = [];
+      wavBlob = null;
+
+      const btnRec = document.getElementById("btn-rec");
+      const btnExp = document.getElementById("btn-export");
+      btnExp.disabled = true;
+      btnExp.classList.remove("active");
+      btnRec.classList.add("recording");
+      btnRec.textContent = `▲ REC ${bars}B...`;
+      document.getElementById("rec-status").textContent = `RECORDING ${bars} BAR(S)...`;
+
+      if (!isPlaying) { autoStarted = true; play(); }
+      else { autoStarted = false; tick = 0; }
+      isRec = true;
+    }
+
+    function finishRec() {
+      if (!isRec) return;
+      isRec = false;
+      if (autoStarted) { stop(); autoStarted = false; }
+
+      const btnRec = document.getElementById("btn-rec");
+      const btnExp = document.getElementById("btn-export");
+      btnRec.classList.remove("recording");
+      btnRec.textContent = "▲ REC SESSION";
+
+      const merged = new Float32Array(recCount);
+      let pos = 0;
+      for (const c of recChunks) { merged.set(c, pos); pos += c.length; }
+      wavBlob = encodeMono44kWav(merged, ctx.sampleRate);
+
+      const kb = (wavBlob.size / 1024).toFixed(1);
+      document.getElementById("rec-status").textContent = `CAPTURED (${kb} KB) · READY`;
+      btnExp.disabled = false;
+      btnExp.classList.add("active");
+    }
+
+    // ── EUCLIDEAN RHYTHM GENERATOR (BJORKLUND / EVEN SPREAD) ───────────────
+    function buildEuclidean(steps, pulses) {
+      const k = Math.max(0, Math.min(steps, pulses));
+      const res = Array(steps).fill(0);
+      if (k === 0) return res;
+      let bucket = 0;
+      for (let i = 0; i < steps; i++) {
+        bucket += k;
+        if (bucket >= steps) {
+          bucket -= steps;
+          res[i] = i % 4 === 0 ? 2 : 1;
+        }
+      }
+      return res;
+    }
+
+    // ── BUILD MATRIX UI ──────────────────────────────────────────────────────
+    const matrix = document.getElementById("matrix");
+    TRACKS.forEach((tr, ci) => {
+      const row = document.createElement("div");
+      row.className = "tr-row";
+
+      const lbl = document.createElement("div");
+      lbl.className = "tr-name";
+      lbl.textContent = tr.name;
+      lbl.onclick = () => { ensureAudio(); triggerVoice(ci, ctx.currentTime + 0.002, 1.25); };
+
+      const sel = document.createElement("select");
+      TRACK_ENGINES.forEach(o => {
+        const opt = document.createElement("option");
+        opt.value = o.v; opt.textContent = o.l;
+        if (o.v === tr.engine) opt.selected = true;
+        sel.appendChild(opt);
+      });
+      sel.onchange = e => { TRACKS[ci].engine = e.target.value; };
+
+      const lenSel = document.createElement("select");
+      lenSel.className = "len-sel";
+      lenSel.title = "Polyrhythmic Step Length";
+      for (let l = 3; l <= 16; l++) {
+        const opt = document.createElement("option");
+        opt.value = l; opt.textContent = `${l}ST`;
+        if (l === tr.len) opt.selected = true;
+        lenSel.appendChild(opt);
+      }
+      lenSel.onchange = e => {
+        TRACKS[ci].len = parseInt(e.target.value, 10);
+        syncLoopLengths();
+      };
+
+      const mBtn = document.createElement("button");
+      mBtn.className = "mute-btn";
+      mBtn.title = "Mute Track";
+      mBtn.textContent = "M";
+      mBtn.onclick = () => { muted[ci] = !muted[ci]; mBtn.classList.toggle("muted", muted[ci]); };
+
+      const steps = document.createElement("div");
+      steps.className = "steps";
+      for (let s = 0; s < MAX_STEPS; s++) {
+        const cell = document.createElement("div");
+        cell.className = "step";
+        cell.dataset.ci = ci;
+        cell.dataset.s = s;
+        cell.dataset.inv = ((ci + s) % 2).toString();
+        if (s >= tr.len) cell.classList.add("out-loop");
+        cell.onclick = () => {
+          pattern[ci][s] = (pattern[ci][s] + 1) % 3;
+          cell.classList.toggle("s1", pattern[ci][s] === 1);
+          cell.classList.toggle("s2", pattern[ci][s] === 2);
+        };
+        steps.appendChild(cell);
+      }
+
+      row.append(lbl, sel, lenSel, mBtn, steps);
+      matrix.appendChild(row);
+    });
+
+    function syncLoopLengths() {
+      TRACKS.forEach((tr, ci) => {
+        document.querySelectorAll(`.step[data-ci="${ci}"]`).forEach(el => {
+          el.classList.toggle("out-loop", +el.dataset.s >= tr.len);
+        });
+      });
+    }
+
+    function syncUI() {
+      document.querySelectorAll(".step").forEach(el => {
+        const v = pattern[+el.dataset.ci][+el.dataset.s];
+        el.classList.toggle("s1", v === 1);
+        el.classList.toggle("s2", v === 2);
+      });
+      syncLoopLengths();
+    }
+
+    function loadSoundKit(kitKey) {
+      const kit = KIT_PRESETS[kitKey];
+      if (!kit) return;
+      dna = JSON.parse(JSON.stringify(kit.dna));
+      const sels = document.querySelectorAll(".tr-row select:not(.len-sel)");
+      kit.engines.forEach((eng, i) => {
+        TRACKS[i].engine = eng;
+        sels[i].value = eng;
+      });
+      macros.snap = kit.macros.snap / 100;
+      macros.collide = kit.macros.collide / 100;
+      macros.metal = kit.macros.metal / 100;
+      macros.grit = kit.macros.grit / 100;
+      document.getElementById("m-snap").value = kit.macros.snap;
+      document.getElementById("v-snap").textContent = `${kit.macros.snap}%`;
+      document.getElementById("m-collide").value = kit.macros.collide;
+      document.getElementById("v-collide").textContent = `${kit.macros.collide}%`;
+      document.getElementById("m-metal").value = kit.macros.metal;
+      document.getElementById("v-metal").textContent = `${kit.macros.metal}%`;
+      document.getElementById("m-grit").value = kit.macros.grit;
+      document.getElementById("v-grit").textContent = `${kit.macros.grit}%`;
+      updateScopeMeta();
+    }
+
+    document.getElementById("btn-play").onclick = play;
+    document.getElementById("btn-stop").onclick = stop;
+    document.getElementById("btn-clear").onclick = () => { pattern.forEach(r => r.fill(0)); syncUI(); };
+
+    document.getElementById("btn-euclid").onclick = () => {
+      const primes = [16, 16, 11, 13, 16, 14];
+      const hits = [5, 4, 3, 5, 9, 4];
+      TRACKS.forEach((tr, ci) => {
+        tr.len = primes[ci];
+        const eu = buildEuclidean(tr.len, hits[ci]);
+        for (let s = 0; s < MAX_STEPS; s++) pattern[ci][s] = s < tr.len ? eu[s] : 0;
+        const lenSel = document.querySelectorAll(".len-sel")[ci];
+        if (lenSel) lenSel.value = tr.len;
+      });
+      syncUI();
+    };
+
+    document.getElementById("btn-perm-voices").onclick = () => {
+      const ranges = [[38, 66], [170, 320], [95, 200], [290, 680], [5000, 8200], [1150, 2350]];
+      dna.forEach((v, i) => {
+        const [lo, hi] = ranges[i];
+        v.f = lo + Math.random() * (hi - lo);
+        v.ratio = +(1.15 + Math.random() * 3.3).toFixed(3);
+        v.idx = Math.round(140 + Math.random() * 430);
+        v.drv = Math.round(38 + Math.random() * 56);
+      });
+    };
+
+    document.getElementById("btn-perm-groove").onclick = () => {
+      const dens = [0.27, 0.25, 0.24, 0.26, 0.46, 0.22];
+      pattern.forEach((row, ci) => {
+        for (let s = 0; s < MAX_STEPS; s++) {
+          const syncBias = (s % 4 === 3 || s % 4 === 2) ? 0.11 : 0;
+          row[s] = Math.random() < dens[ci] + syncBias ? (Math.random() < 0.34 ? 2 : 1) : 0;
+        }
+      });
+      pattern[0][0] = 2;
+      syncUI();
+    };
+
+    document.getElementById("sound-kit").onchange = (e) => loadSoundKit(e.target.value);
+
+    document.getElementById("btn-voc-speak").onclick = speakTtsPhrase;
+    document.getElementById("btn-voc-step").onclick = (e) => {
+      vocStepMode = !vocStepMode;
+      e.target.textContent = `SEQ TTS: ${vocStepMode ? "ON" : "OFF"}`;
+      e.target.classList.toggle("active", vocStepMode);
+    };
+
+    document.getElementById("tempo").oninput = (e) => {
+      tempo = parseInt(e.target.value, 10);
+      document.getElementById("bpm-val").textContent = tempo;
+    };
+
+    document.getElementById("btn-rec").onclick = startRec;
+    document.getElementById("btn-export").onclick = () => {
+      if (!wavBlob) return;
+      const bars = document.getElementById("rec-bars").value;
+      const kit = document.getElementById("sound-kit").value;
+      const u = URL.createObjectURL(wavBlob);
+      const a = document.createElement("a");
+      a.href = u; a.download = `singularity-drum-${kit}-${tempo}bpm-${bars}b-44k16m.wav`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(u), 200);
+    };
+
+    const bind = (id, lbl, fn) => {
+      document.getElementById(id).oninput = (e) => {
+        const val = parseFloat(e.target.value);
+        document.getElementById(lbl).textContent = fn(val);
+      };
+    };
+
+    bind("m-snap", "v-snap", v => { macros.snap = v / 100; return `${v}%`; });
+    bind("m-collide", "v-collide", v => { macros.collide = v / 100; updateScopeMeta(); return `${v}%`; });
+    bind("m-metal", "v-metal", v => { macros.metal = v / 100; return `${v}%`; });
+    bind("m-grit", "v-grit", v => { macros.grit = v / 100; return `${v}%`; });
+
+    bind("fx-scissor", "v-fx-scissor", v => {
+      alienFx.scissor = v / 100;
+      if (window.__updateAlienFx) window.__updateAlienFx();
+      return `${v}%`;
+    });
+    bind("fx-warp", "v-fx-warp", v => {
+      alienFx.warp = v / 100;
+      if (window.__updateAlienFx) window.__updateAlienFx();
+      return `${v}%`;
+    });
+
+    bind("eq-lo", "v-eq-lo", v => { if (eqLo) eqLo.gain.value = v; return `${v > 0 ? "+" : ""}${v}DB`; });
+    bind("eq-mid", "v-eq-mid", v => { if (eqMid) eqMid.gain.value = v; return `${v > 0 ? "+" : ""}${v}DB`; });
+    bind("eq-hi", "v-eq-hi", v => { if (eqHi) eqHi.gain.value = v; return `${v > 0 ? "+" : ""}${v}DB`; });
+    bind("comp-th", "v-comp", v => { if (comp) comp.threshold.value = v; return `${v}DB`; });
+    bind("comp-rat", "v-rat", v => { if (comp) comp.ratio.value = v; return `${v}:1`; });
+    bind("lim-ceil", "v-lim", v => { if (limiter) limiter.threshold.value = v; return `${v.toFixed(1)}DB`; });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.code === "Space" && document.activeElement.tagName !== "SELECT" && document.activeElement.tagName !== "INPUT") {
+        e.preventDefault();
+        isPlaying ? stop() : play();
+      }
+    });
+
+    pattern[0][0] = 2; pattern[0][7] = 1; pattern[0][10] = 2; pattern[0][15] = 1;
+    pattern[1][4] = 2; pattern[1][11] = 1; pattern[1][12] = 2;
+    pattern[2][2] = 1; pattern[2][6] = 2; pattern[2][9] = 1;
+    pattern[3][5] = 2; pattern[3][10] = 1;
+    [0, 2, 3, 6, 8, 10, 11, 14].forEach(s => pattern[4][s] = s % 4 === 3 ? 2 : 1);
+    pattern[5][4] = 1; pattern[5][11] = 2;
+    syncUI();
+    updateScopeMeta();
+  </script>
+</body>
+</html>
